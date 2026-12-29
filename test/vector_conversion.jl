@@ -25,13 +25,20 @@ end
 @testset "vector_conversion" begin
     @testset "tensors" begin
         @testset for TT in (Tensor{2,2}, Tensor{4,3}, SymmetricTensor{2,3}, SymmetricTensor{4,2})
-            test_invertible_conversion(rand(TT))
+            x = rand(TT)
+            test_invertible_conversion(x)
+            @test tovector(SVector, x)::SVector == tovector(x)::Vector
         end    
     end
     @testset "materials" begin
-        @testset for m in (LinearElastic(rand(), rand()),)
+        e1 = LinearElastic(rand(2)...)
+        e2 = LinearElastic((10 * rand(2))...)
+        ve = ViscoElastic(e1, e2, 1 + rand())
+        he = NeoHooke(rand(2)...) # Finite strain test
+        @testset for m in (e1, ve, he)
             test_invertible_conversion(m)
-            # TODO: For state variables as well
+            test_invertible_conversion(initial_material_state(m))
+            @test tovector(SVector, m)::SVector == tovector(m)::Vector
         end
     end
 end

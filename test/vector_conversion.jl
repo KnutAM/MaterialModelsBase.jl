@@ -37,8 +37,10 @@ end
         he = NeoHooke(rand(2)...) # Finite strain test
         @testset for m in (e1, ve, he)
             test_invertible_conversion(m)
-            test_invertible_conversion(initial_material_state(m))
+            s = initial_material_state(m)
+            test_invertible_conversion(s)
             @test tovector(SVector, m)::SVector == tovector(m)::Vector
+            @test tovector(SVector, s)::SVector == tovector(s)::Vector
         end
     end
 end

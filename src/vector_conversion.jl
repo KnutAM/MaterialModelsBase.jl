@@ -17,7 +17,11 @@ Out-of place version of `tovector!`. Relies on `get_vector_length` and
 `get_vector_eltype` to be correctly defined, and defaults to `T = Array`.
 
 Experimental support for `T = SArray` is also available, but performance may be suboptimal,
-and can be improved by implementing a custom function for the given type.
+and can be improved by implementing a custom function for the given type. Hint: Use 
+`@btime` from `BenchmarkTools` (e.g. `@btime tovector(SVector, \$obj)`) to check that it is
+allocation free and fast (A `SymmetricTensor{2,3}` takes a couple of nanoseconds).
+Fast default implementations relies on the values of `get_vector_eltype(obj)` and
+`get_vector_length(obj)` are compile time inferred.
 """
 @inline tovector(obj) = tovector(Array, obj)
 
@@ -29,9 +33,9 @@ end
 function tovector(::Type{<:SArray}, obj)
     T = get_vector_eltype(obj)
     N = get_vector_length(obj)
-    m = MVector{T, N}()
+    m = MVector{N, T}(undef)
     @inline tovector!(m, obj)
-    return SVector{T, N}(m)
+    return SVector{N, T}(m)
 end
 
 """
